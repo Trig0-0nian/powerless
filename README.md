@@ -49,7 +49,7 @@ No build step. Open `index.html` through any static server, for example `python3
 
 ## How this was made
 
-The code and physics model were written with Claude (Anthropic's AI assistant) from the public sources listed on the method page, and checked with the tests above and in a real browser on desktop and phone.
+All the core ideas, the physics and mathematical modeling, the data selection, and the overall design structure of Powerless are entirely my own. I used an AI coding assistant solely to help write the code from my specifications. No AI runs inside the app itself—every calculation happens directly in your browser using the physics equations and public datasets documented on the Method page.
 
 ## Licence
 
