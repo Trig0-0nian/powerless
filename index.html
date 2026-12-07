@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Powerless: when the power dies in a winter storm</title>
+<meta name="description" content="The power is out and the house is cooling. Powerless simulates your home room by room during a winter storm: how long until it is dangerously cold, when the pipes freeze, and how fast carbon monoxide fills the house if you heat it the wrong way.">
+<meta property="og:title" content="Powerless: when the power dies in a winter storm">
+<meta property="og:description" content="Watch your home cool room by room during a winter outage, and see what keeps your family safe.">
+<meta property="og:image" content="https://trig0-0nian.github.io/powerless/docs/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b111d">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b111d'/%3E%3Cpath d='M7 16 16 8l9 8v9H7z' fill='none' stroke='%23e9eef5' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M17 13l-3 5h4l-3 5' fill='none' stroke='%23ffb35c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#sim">Skip to the simulator</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Powerless home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 16 6l11 9v12H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M17.5 11l-3.5 6h4.5l-3.5 6" fill="none" stroke="#ffb35c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Powerless
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#story">The night</a>
+      <a href="#sim">Your home</a>
+      <a href="#helps">What helps</a>
+      <a href="#ready">Get ready</a>
+      <a href="#street">For responders</a>
+      <a href="#science">The science</a>
+      <a href="method.html">Method</a>
+    </nav>
+    <div class="units seg" role="group" aria-label="Temperature units"><button type="button" data-u="C">°C</button><button type="button" data-u="F">°F</button></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="heroH">
+    <canvas id="heroCv" aria-hidden="true"></canvas>
+    <div class="wrap heroin">
+      <p class="kicker">Winter storm outage simulator</p>
+      <h1 id="heroH">The power just went out.<br><span>How long do you have?</span></h1>
+      <p class="lede">Without heat, a home starts to cool the moment the furnace stops. Powerless works out, room by room and hour by hour, how long your home stays safe in a real storm, what buys you time, and what could kill you.</p>
+      <ul class="facts">
+        <li><b id="fOld">8 h</b><span>for a 1950s home to fall below 4 °C (40 °F) in a polar cold snap</span></li>
+        <li><b>1,400+</b><span>people sought emergency care for carbon monoxide poisoning in the 2021 Texas outage</span></li>
+        <li><b>0</b><span>data sent anywhere: it all runs on your device</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <nav class="ways" aria-label="Three ways in">
+    <div class="wrap">
+      <a class="way" href="#story">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 11v9l6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span><b>Live through the night</b><small>Four decisions in the 2021 Texas freeze. About three minutes.</small></span><i aria-hidden="true">→</i>
+      </a>
+      <a class="way" href="#sim">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19 20 8l13 11v13H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 32v-8h8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span><b>Test your own home</b><small>Six kinds of home, real storms, or the forecast for your town.</small></span><i aria-hidden="true">→</i>
+      </a>
+      <a class="way" href="#street">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 30h30M8 30V18l6-5 6 5v12M20 30V20l6-5 6 5v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="31" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span><b>Plan for others</b><small>For responders and neighbors: who to check on first.</small></span><i aria-hidden="true">→</i>
+      </a>
+    </div>
+  </nav>
+
+  <section class="story" id="story" aria-labelledby="storyH">
+    <div class="wrap">
+      <div class="storyhead">
+        <p class="kicker">Austin, Texas · February 2021</p>
+        <h2 id="storyH">Make the calls</h2>
+        <p class="sub">During the 2021 Texas freeze, millions of homes lost power for days. Live one of those nights. You make four decisions, the model plays out what each one does, and at the end you see how your family would have fared.</p>
+      </div>
+      <div class="sgrid">
+        <div class="sstage">
+          <div class="shead">
+            <div class="sclock"><b id="sClock">1:00 AM</b><span id="sDate">Mon, Feb 15</span></div>
+            <div class="sread"><span id="sIn"></span><span id="sOut"></span><span id="sCo" hidden></span><button type="button" class="snd" aria-pressed="false" aria-label="Sound" title="Sound: wind and alarms"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="w1" d="M13 7.5c1 .8 1.5 1.6 1.5 2.5s-.5 1.7-1.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="w2" d="M15.2 5.2c1.7 1.3 2.6 3 2.6 4.8s-.9 3.5-2.6 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="x" d="M13.5 7.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+          </div>
+          <div class="splanwrap">
+            <canvas id="sPlan" role="img" aria-label="Floor plan of the family's house as the night goes on"></canvas>
+            <div class="tip" id="sTip"></div>
+            <div class="feed" id="sFeed" aria-hidden="true"></div>
+          </div>
+          <div class="sbar" aria-hidden="true"><i id="sProg"></i></div>
+        </div>
+        <div class="spanel" id="sPanel" aria-live="polite"></div>
+      </div>
+      <ol class="spath" id="sPath" aria-label="Your calls so far"></ol>
+    </div>
+  </section>
+
+  <section class="sim" id="sim" aria-labelledby="simH">
+    <div class="wrap">
+      <div class="simhead">
+        <h2 id="simH">Your home, without power</h2>
+        <p class="sub" id="simSub">Choose a home and a storm. The plan shows every room as it cools.</p>
+      </div>
+      <div class="grid">
+        <div class="stage">
+          <div class="status" id="status" aria-live="polite"></div>
+          <div class="planwrap">
+            <canvas id="plan" role="img" aria-label="Floor plan of the home showing the temperature of every room"></canvas>
+            <div class="tip" id="tip"></div>
+            <div class="feed" id="feed" aria-hidden="true"></div>
+            <p class="sr" id="roomsSr"></p>
+            <p class="planhint">Click a room to move everyone there. Click a door to open or close it.</p>
+          </div>
+          <div class="timebar">
+            <button type="button" class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 16 16" id="playIco" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+            <div class="scrub"><input type="range" id="scrub" min="0" max="72" step="any" value="0" aria-label="Hours since the power went out"><div class="ticks" id="ticks" aria-hidden="true"></div></div>
+            <div class="clock"><b id="clock">0 h</b><span id="clockSub">power out</span></div>
+            <button type="button" class="snd" id="sndBtn" aria-pressed="false" aria-label="Sound" title="Sound: wind and alarms while it plays"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="w1" d="M13 7.5c1 .8 1.5 1.6 1.5 2.5s-.5 1.7-1.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="w2" d="M15.2 5.2c1.7 1.3 2.6 3 2.6 4.8s-.9 3.5-2.6 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="x" d="M13.5 7.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="ladder" id="ladder"></div>
+          <div class="charts">
+            <figure class="chart"><figcaption>Temperature in every room</figcaption><svg id="chT" role="img" aria-label="Room temperatures over time"></svg></figure>
+            <figure class="chart heatfig"><figcaption>Where your heat goes <span class="hcap" id="heatCap"></span></figcaption><svg id="heatSvg" role="img" aria-label="Cross-section of the home with arrows showing where heat is lost"></svg><div id="heatLeg"></div></figure>
+            <figure class="chart" id="coFig" hidden><figcaption>Carbon monoxide where people are</figcaption><svg id="chC" role="img" aria-label="Carbon monoxide over time"></svg></figure>
+          </div>
+        </div>
+
+        <aside class="panel" aria-label="Set up the scenario">
+          <section class="box">
+            <h3><span>1</span>The home</h3>
+            <div class="chips" id="homeChips"></div>
+          </section>
+          <section class="box">
+            <h3><span>2</span>The storm</h3>
+            <div class="chips" id="stormChips"></div>
+            <div class="sub2" id="stormLive" hidden>
+              <form id="placeForm" class="search"><input id="placeQ" type="search" placeholder="Town or city" aria-label="Town or city" autocomplete="off"><button class="btn small" type="submit">Find</button></form>
+              <div id="placeList" class="placelist"></div>
+            </div>
+            <div class="sub2" id="stormCustom" hidden>
+              <label class="slide">Coldest at night <output id="cLowO"></output><input id="cLow" type="range" min="-35" max="5" step="1" value="-15"></label>
+              <label class="slide">Warmest by day <output id="cHighO"></output><input id="cHigh" type="range" min="-30" max="10" step="1" value="-5"></label>
+              <label class="slide">Wind <output id="cWindO"></output><input id="cWind" type="range" min="0" max="15" step="1" value="5"></label>
+            </div>
+            <p class="note" id="stormNote"></p>
+            <label class="slide">Power stays out for <output id="hoursO"></output><input id="hours" type="range" min="12" max="96" step="6" value="72"></label>
+          </section>
+          <section class="box">
+            <h3><span>3</span>Who is home</h3>
+            <div class="people" id="people"></div>
+            <label class="check"><input type="checkbox" id="med"> Someone uses an oxygen machine or other medical device that needs power</label>
+            <label class="field">Everyone stays in <select id="occSel"></select></label>
+          </section>
+          <section class="box">
+            <h3><span>4</span>What you do</h3>
+            <p class="grp">Keep the heat in</p>
+            <div class="toggles" id="safeT"></div>
+            <p class="grp danger">Heat it the dangerous way</p>
+            <div class="toggles" id="dangerT"></div>
+            <p class="grp">Leave</p>
+            <label class="slide">Go to a warming center <output id="leaveO"></output><input id="leave" type="range" min="0" max="96" step="1" value="96"></label>
+          </section>
+          <div class="panelacts">
+            <button class="btn small ghost" type="button" id="shareBtn">Copy link</button>
+            <button class="btn small ghost" type="button" id="printBtn">Print my outage plan</button>
+            <button class="btn small ghost" type="button" id="csvBtn">Download the data (CSV)</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="helps" id="helps" aria-labelledby="helpsH">
+    <div class="wrap">
+      <h2 id="helpsH">What would help most</h2>
+      <p class="sub">Every option below was simulated for your home, your storm and your family. Ranked by how much time it buys before the room where you are drops below 10 °C (50 °F).</p>
+      <div class="helpgrid">
+        <ol class="rank" id="rank"></ol>
+        <div class="never" id="never"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ready" id="ready" aria-labelledby="readyH">
+    <div class="wrap">
+      <div class="readyhead">
+        <div>
+          <h2 id="readyH">Get ready before the storm</h2>
+          <p class="sub">Most of what keeps people safe in an outage is done before it starts. Tick off what you have; this list stays on your device and goes on your printed plan.</p>
+        </div>
+        <div class="ring" id="readyRing" role="img" aria-label="Ready"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="rt"/><circle cx="22" cy="22" r="19" class="rv" id="readyArc"/></svg><b id="readyN">0</b><span id="readyOf">of 14</span></div>
+      </div>
+      <div class="readygrid" id="readyList"></div>
+    </div>
+  </section>
+
+  <section class="street" id="street" aria-labelledby="streetH">
+    <div class="wrap">
+      <div class="streethead">
+        <div>
+          <h2 id="streetH">For responders: who to check first</h2>
+          <p class="sub">One street, eighteen homes, the same storm. Older homes, mobile homes and people living alone run out of time first. Drag the time to see the street cool, and use the list to plan welfare checks.</p>
+        </div>
+        <label class="slide streettime">Hours without power <output id="stO"></output><input id="stT" type="range" min="0" max="72" step="1" value="12"></label>
+      </div>
+      <div class="streetgrid">
+        <div class="houses" id="houses" role="img" aria-label="Eighteen homes coloured by indoor temperature"></div>
+        <div class="checklist">
+          <div class="chkhead"><h3>Knock on these doors first</h3><span id="chkCount"></span></div>
+          <ol id="checkList"></ol>
+          <div class="chkacts"><button type="button" class="btn small ghost" id="chkCsv">Download the list (CSV)</button><button type="button" class="btn small ghost" id="chkReset">Clear checks</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="science" id="science" aria-labelledby="sciH">
+    <div class="wrap">
+      <h2 id="sciH">The science, in short</h2>
+      <div class="sci">
+        <article><h3>Heat leaks out</h3><p>Every room stores heat in its air, walls and furniture, and loses it through walls, windows, the roof and air leaking in from outside. Wind and a bigger indoor-outdoor difference push more cold air in. Calibrated against Rocky Mountain Institute's study of how many hours different homes stay safe.</p></article>
+        <article><h3>Rooms share heat</h3><p>Open doors let warm air swap with cold air; closed doors don't. That's why everyone in one small room with the door shut can stay warm for hours longer: each person gives off about as much heat as a 75 W bulb.</p></article>
+        <article><h3>Carbon monoxide spreads</h3><p>Generators and charcoal make carbon monoxide, which you can't see or smell. The model follows it from room to room with the moving air, and the Coburn-Forster-Kane equation works out how much ends up in your blood.</p></article>
+      </div>
+      <details class="checkbox"><summary><span class="ok">✓</span><b id="checkSum">Every check passes</b><span class="more">Show the tests</span></summary><div class="checks" id="checks"></div></details>
+      <p><a class="btn ghost" href="method.html">Read the full method and tests</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Powerless is a teaching and planning tool, not an emergency service.</b> If you have a headache, dizziness or nausea while using a generator, grill or heater, get to fresh air at once and call your emergency number.</p>
+    <nav aria-label="More"><a href="method.html">Method and tests</a><a href="https://github.com/Trig0-0nian/powerless">Source code (MIT)</a><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></nav>
+  </div>
+</footer>
+
+<div class="printplan" id="printPlan" aria-hidden="true"></div>
+
+<script src="js/fmt.js"></script>
+<script src="js/homes.js"></script>
+<script src="js/model.js"></script>
+<script src="js/storms.js"></script>
+<script src="js/tests-results.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/heatflow.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/story.js"></script>
+<script src="js/app.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>

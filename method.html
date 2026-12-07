@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Powerless works: method, sources and tests</title>
+<meta name="description" content="The physics behind Powerless: room-by-room heat loss, air leakage, carbon monoxide transport and blood uptake, calibrated against published studies and checked by tests.">
+<meta name="theme-color" content="#0b111d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b111d'/%3E%3Cpath d='M7 16 16 8l9 8v9H7z' fill='none' stroke='%23e9eef5' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M17 13l-3 5h4l-3 5' fill='none' stroke='%23ffb35c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .doc { max-width: 860px; padding-block: 48px 80px; }
+  .doc h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 800; letter-spacing: -0.025em; }
+  .doc h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); margin: 52px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .doc h3 { margin: 26px 0 8px; font-size: 1.1rem; }
+  .doc p, .doc li { color: #c9d3e1; }
+  .doc p + p { margin-top: 12px; }
+  .doc ul, .doc ol { padding-left: 22px; margin: 10px 0; }
+  .doc li + li { margin-top: 5px; }
+  .doc .lede { margin-top: 14px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 24px 0 0; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 0.92rem; }
+  .eq { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9rem; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--warm); border-radius: 8px; padding: 12px 14px; margin: 12px 0; overflow-x: auto; white-space: pre; color: var(--text); line-height: 1.6; }
+  .tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  .tblwrap { overflow-x: auto; }
+  .tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl th { color: var(--mute); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tbl td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .good { color: var(--ok); } .meh { color: var(--warm2); } .bad2 { color: #ff9a9a; }
+  .callout { background: rgba(255,179,92,0.07); border: 1px solid rgba(255,179,92,0.3); border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+  .refs li { font-size: 0.92rem; }
+  @media (max-width: 640px) {
+    .tbl.stack thead { display: none; }
+    .tbl.stack, .tbl.stack tbody, .tbl.stack tr, .tbl.stack td { display: block; width: 100%; }
+    .tbl.stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .tbl.stack td { border: 0; padding: 2px 0; }
+    .tbl.stack td.n { color: var(--text); font-weight: 700; }
+  }
+  .back { display: inline-block; margin-bottom: 18px; color: var(--mute); text-decoration: none; }
+  .back:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Powerless home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 16 6l11 9v12H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M17.5 11l-3.5 6h4.5l-3.5 6" fill="none" stroke="#ffb35c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Powerless
+    </a>
+    <nav class="nav" aria-label="Sections"><a href="index.html#sim">Simulator</a><a href="#heat">Heat</a><a href="#co">Carbon monoxide</a><a href="#tests">Tests</a><a href="#limits">Limits</a></nav>
+  </div>
+</header>
+<main class="wrap doc">
+  <a class="back" href="index.html">← Back to the simulator</a>
+  <h1>How Powerless works</h1>
+  <p class="lede sub">Every number in the simulator comes from a small physical model that runs in your browser: heat leaving each room, air moving between rooms, carbon monoxide carried with that air, and the Coburn-Forster-Kane equation for the blood. This page sets out the equations, where each value comes from, how the model was checked, and where it falls short.</p>
+  <nav class="toc" aria-label="On this page"><a href="#homes">Homes</a><a href="#heat">Heat</a><a href="#air">Air between rooms</a><a href="#budget">Where the heat goes</a><a href="#calib">Calibration</a><a href="#range">Likely range</a><a href="#co">Carbon monoxide</a><a href="#blood">In the blood</a><a href="#thresholds">Thresholds</a><a href="#choices">Choices over time</a><a href="#story">Make the calls</a><a href="#street">Responders' street</a><a href="#tests">Tests</a><a href="#limits">Limits</a><a href="#refs">Sources</a></nav>
+
+  <h2 id="homes">1. The homes</h2>
+  <p>Two floor plans are drawn to scale: a 100 m² single-storey house with a 36 m² attached garage, and a 63 m² apartment on a middle floor at the end of its block. The mobile home uses the apartment's layout with every wall, the roof and the floor open to the outside. Each room is a rectangle; the code walks every edge in 10 cm steps to work out which parts face outdoors, a neighbour, or another room, and how long each shared wall is.</p>
+  <p>Six building types set the heat-loss properties. U values are typical of each era and of the 2009 IECC for a cold climate; air leakage is given as ACH50, the air changes per hour at a 50 Pa blower-door test.</p>
+  <div class="tblwrap"><table class="tbl" id="typesTbl"><thead><tr><th>Type</th><th>Walls</th><th>Windows</th><th>Roof</th><th>Floor</th><th>ACH50</th><th>Heat store</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">U values in W/m²K. A blanket hung over a window is treated as an extra 0.35 m²K/W of resistance. The garage is unheated, with uninsulated walls and roof, and the door from the garage into the house is always shut.</p>
+
+  <h2 id="heat">2. Heat</h2>
+  <p>Each room has two heat stores: its <b>air</b> (with light furniture) and its <b>mass</b> (walls, floor, ceiling and contents). Heat flows from the air to the outside, to the ground, to neighbours and to the other rooms, and between the air and the mass:</p>
+  <div class="eq">C_air · dT/dt = Σ G_out (T_out − T) + G_floor (T_ground − T) + G_party (T_nbr − T)
+              + Σ G_link (T_room − T) + h (T_mass − T) + gains
+C_mass · dT_mass/dt = h (T − T_mass)</div>
+  <ul>
+    <li><b>G_out</b> = U·A for walls, windows and roof, plus ρc<sub>p</sub>·Q for air leaking in from outside.</li>
+    <li><b>C_air</b> = 1206 J/m³K × room volume + 9 kJ/K per m² of floor for furniture. <b>C_mass</b> = 205 kJ/K per m² of floor (×0.6 for a mobile home, ×1.2 for a concrete apartment block). This is the one constant fitted to data, see <a href="#calib">calibration</a>.</li>
+    <li><b>h</b> = 30 W/K per m² of floor: about 4 m² of wall, ceiling, floor and furniture surface per m² of floor, at a combined surface coefficient of 7.5 W/m²K.</li>
+    <li>The soil under a house that was heated before the outage stays near 12 °C for days; the garage sits on colder ground. An apartment's neighbours are one large heat store that cools slowly.</li>
+    <li><b>Gains</b>: an adult gives off 75 W, an older adult 65 W, a child 55 W, a baby 25 W, a candle 80 W, an electric space heater 1,500 W, a burning charcoal grill about 2 kW.</li>
+  </ul>
+  <p>The equations are stepped every 30 seconds. Air and mass are solved together implicitly, so the heat that leaves the air is exactly the heat the mass takes up, and the scheme stays stable at any time step. The <a href="#tests">energy test</a> checks this to the joule.</p>
+
+  <h3>Air leaking in from outside</h3>
+  <p>The natural leakage rate is the blower-door figure divided by 20, a rule of thumb from Lawrence Berkeley National Laboratory, shared out between rooms by their share of the outside walls. It then rises with wind and with the indoor-outdoor temperature difference, following the LBL (Sherman-Grimsrud) infiltration model for a single-storey home with typical shielding:</p>
+  <div class="eq">ACH = (ACH50 / 20) × √(C_s |ΔT| + C_w U²) / √(C_s · 20 + C_w · 16)
+C_s = 0.000145, C_w = 0.000174,  U = wind speed (m/s)</div>
+  <p>The fraction under the square root is 1 for a 20 K difference and 4 m/s of wind, so in a real cold snap a house leaks more than its rule-of-thumb figure, and in a mild spell less. Blocking drafts cuts leakage by 20%.</p>
+
+  <h2 id="air">3. Air between rooms</h2>
+  <p>An open doorway between a warm and a cold room carries a two-way flow: warm air out along the top, cold air in along the bottom. The volume exchanged is the standard buoyancy result for a doorway, with a small floor of 0.03 m³/s for the mixing that people walking around cause:</p>
+  <div class="eq">Q = (C_d / 3) · W · H · √( g · H · |ΔT| / T̄ )      C_d = 0.6,  T̄ = 283 K</div>
+  <p>A closed door leaks 0.005 m³/s around its edges; the door to the garage leaks between 0.0015 and 0.02 m³/s depending on how airtight the house is. Walls between rooms conduct at 2.0 W/m²K, a closed door at 2.5 W/m²K. The same air flows carry carbon monoxide.</p>
+
+  <h3 id="budget">Where the heat goes</h3>
+  <p>At every step the model adds up the heat leaving the heated rooms by each path: walls, windows, roof, floor, air leaks, the wall and door to the garage, and the neighbours of an apartment. These are the arrows in the simulator's cross-section. A negative flow means heat coming back in: the soil under a house stays near 12 °C, so once the rooms are colder than that, the floor warms them a little. The bookkeeping is checked by a test: over two days, what the rooms lose minus what people and candles give matches the fall in heat stored in their air and walls to within 0.2%.</p>
+
+  <h2 id="calib">4. Calibration</h2>
+  <p>Rocky Mountain Institute and Redwood Energy simulated how long homes stay above 40 °F (4.4 °C) when the power fails in a Duluth, Minnesota cold snap, with the outdoor temperature falling from 5 °F to −25 °F over a week. Powerless runs the same storm, with nobody home, and compares the whole-house average temperature. Only one number was tuned to match: the heat stored per m² of floor, shared by every building type. The U values and leakage rates were set from typical values first and were not adjusted to fit.</p>
+  <div class="tblwrap"><table class="tbl" id="calTbl"><thead><tr><th>Home</th><th>Powerless</th><th>RMI</th><th>Difference</th></tr></thead><tbody><tr><td colspan="4">Running the model…</td></tr></tbody></table></div>
+  <p class="note" id="calNote">These figures were calculated in your browser when this page loaded.</p>
+  <p>The 1980s house matches closely, and the 1950s and 2009 houses land within a quarter of RMI's figures, one a little long and one a little short. The Passive House is the weak spot: Powerless gives about three and a half days where RMI's model gives over six, so for very well insulated homes the simulator is too pessimistic. A likely reason is that the single-storey test house has more roof and floor per m² of living space than the homes RMI modelled, which matters most when the walls hardly leak. The automated test only requires the first three homes to match; the Passive House line is shown here so the gap is visible rather than hidden.</p>
+
+  <h3 id="range">How sure: the likely range</h3>
+  <p>No two homes of the same age are alike. To show that, the simulator runs every scenario twelve more times, each with the three least certain properties changed together: air leakage (×0.7 to ×1.45), heat stored in the building (×0.8 to ×1.25) and the U values of walls, windows, roof and floor (×0.85 to ×1.2). The twelve combinations come from a Halton sequence, which spreads them evenly across that space instead of leaving it to chance. The shaded band on the temperature chart drops the highest and lowest run at every moment, and the headline's range does the same for the time the room falls below the danger line. The ranges were chosen to cover the spread between typical and leaky or tight homes of each era; they are a guide to the spread, not a formal confidence interval.</p>
+
+  <h2 id="co">5. Carbon monoxide</h2>
+  <p>Each room is treated as well mixed. Carbon monoxide comes in from a source, moves between rooms with the doorway and leakage flows above, and leaves with the air leaking outdoors. The mass balance is solved implicitly every 30 seconds, in parts per million:</p>
+  <div class="eq">V · dC/dt = S + Σ Q_in · C_neighbour − (Q_out + Σ Q_links) · C</div>
+  <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Source</th><th>CO</th><th>Where the figure comes from</th></tr></thead><tbody>
+    <tr><td>Ordinary portable generator</td><td class="n">600 g/h</td><td>NIST measured about 500 g/h from two unmodified carbureted generators at normal oxygen levels, rising towards 4,000 g/h as oxygen fell in a closed space. CPSC staff give about 1,500 g/h for a typical 5 kW unit. 600 g/h is at the low end, so the model, if anything, understates the danger.</td></tr>
+    <tr><td>Low-CO generator</td><td class="n">150 g/h</td><td>The limit CPSC proposed in 2016 for generators with a one-cylinder Class II engine.</td></tr>
+    <tr><td>Charcoal grill</td><td class="n">60 g/h for 3 h</td><td>Fitted to the BfR/BAM test in which 800 g of charcoal in a 19 m³ chamber gave more than 3,000 ppm after two hours.</td></tr>
+  </tbody></table></div>
+  <p>A generator runs 12 hours in every 24, counted from when it is started, puts 3 kW of engine heat into the garage and powers a 1,500 W heater in the room where people are. A grill burns for 3 hours from when it is lit. With the garage door open, the garage gets 8 air changes an hour. Nobody runs a generator or a grill in a home they have left.</p>
+
+  <h2 id="blood">6. In the blood</h2>
+  <p>The share of haemoglobin carrying CO instead of oxygen (%COHb) follows the Coburn-Forster-Kane equation, using the CO level in the room where people are:</p>
+  <div class="eq">dCOHb/dt = V̇_CO / V_b + P_ICO / (B · V_b) − COHb · P̄_CO2 / (M · O2Hb · B · V_b)
+B = 1/D_L + P_L / V̇_A</div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th></th><th>Adult</th><th>Child</th></tr></thead><tbody>
+    <tr><td>Blood volume V<sub>b</sub></td><td class="n">5,500 mL</td><td class="n">2,000 mL</td></tr>
+    <tr><td>Lung diffusing capacity D<sub>L</sub></td><td class="n">30 mL/min/mmHg</td><td class="n">14 mL/min/mmHg</td></tr>
+    <tr><td>Alveolar ventilation V̇<sub>A</sub></td><td class="n">6,000 mL/min</td><td class="n">3,800 mL/min</td></tr>
+    <tr><td>Endogenous CO V̇<sub>CO</sub></td><td class="n">0.007 mL/min</td><td class="n">0.003 mL/min</td></tr>
+  </tbody></table></div>
+  <p>Shared values: P<sub>L</sub> = 713 mmHg, Haldane constant M = 218, P̄<sub>O2</sub> in the capillaries 100 mmHg, 0.208 mL of CO or O<sub>2</sub> per mL of blood. Children breathe more air for their blood volume, so their COHb rises sooner; the child values are approximate and meant to show that difference, not to predict a particular child.</p>
+
+  <h2 id="thresholds">7. Thresholds</h2>
+  <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Threshold</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td class="n">18 °C (64 °F)</td><td>The World Health Organization's minimum for a healthy home in the cold season.</td></tr>
+    <tr><td class="n">15.6 °C (60 °F)</td><td>Mild cold stress. Used for the responders' street as the deadline for older adults, babies, children and people who cannot move easily.</td></tr>
+    <tr><td class="n">10 °C (50 °F)</td><td>Moderate cold stress. The deadline for everyone else on the street, and the yardstick in "What would help most".</td></tr>
+    <tr><td class="n">4.4 °C (40 °F)</td><td>Severe cold stress; RMI's "hours of safety" threshold.</td></tr>
+    <tr><td class="n">2 °C / 0 °C</td><td>Pipes at risk / pipes freeze in the kitchen or bathroom. Dripping taps move the freeze point to −3 °C.</td></tr>
+    <tr><td class="n">CO alarm</td><td>UL 2034 lets an alarm wait up to 240 minutes at 70 ppm, 50 minutes at 150 ppm and 15 minutes at 400 ppm. Powerless uses these latest allowed times.</td></tr>
+    <tr><td class="n">10 / 20 / 30 / 50% COHb</td><td>Roughly: headache; dizziness and nausea; confusion and collapse; coma and death. People differ, and those with heart disease, pregnant women and children are at risk at lower levels.</td></tr>
+  </tbody></table></div>
+
+  <h2 id="choices">8. Choices over time</h2>
+  <p>A scenario can carry a list of choices with the hour each one is made: move to another room, shut doors, hang blankets, start a generator, leave. The model applies each choice at its hour and works out the doors, windows and leakage again from that moment on. A test checks that nothing changes before a choice is made, and that a choice made at hour 0 gives exactly the same result as setting it from the start.</p>
+
+  <h2 id="story">9. Make the calls</h2>
+  <p>The story uses the 1980s house, the Texas 2021 temperatures, and a family of four: two adults, a 6-year-old and a 72-year-old. Each of the four calls is a choice from hour 0, 6, 14 or 20. If carbon monoxide in anyone's blood passes 15% before the next call, the story stops at that moment and asks what you do about the headaches and sleepiness, because that is the point where acting still saves people. The ending reports the coldest temperature where the family was, hours spent below 10 °C while at home, the highest blood CO and whether the pipes froze.</p>
+  <p>Its closing facts come from the Texas Department of State Health Services' final report on the storm: 246 deaths, 161 from hypothermia (125 of them aged 60 or over) and 19 from carbon monoxide poisoning.</p>
+
+  <h2 id="street">10. The responders' street</h2>
+  <p>Eighteen households of mixed home types and occupants face the same storm with no action taken. Each gets a deadline: the hour its living room falls below 15.6 °C if someone in it is at higher risk, or below 10 °C otherwise. A home where someone depends on an oxygen machine is due a check at once, because the machine stops with the power. The list is sorted by deadline. The households are made up for illustration; a real welfare-check list would come from local records such as medical-device registries kept by utilities.</p>
+
+  <h2 id="tests">11. Tests</h2>
+  <p>Run <code>node tests/test_model.js</code> to repeat these. The results below were written by the last run.</p>
+  <div class="checks" id="checks"></div>
+
+  <h2 id="limits">12. Limits</h2>
+  <div class="callout">Powerless is for learning and planning. It is not a forecast for your actual home, and it is not a reason to stay in a cold or unsafe house.</div>
+  <ul>
+    <li>Two floor plans stand in for every home. A two-storey house, a basement, or a home with lots of glass will behave differently.</li>
+    <li>Each room is one temperature and one CO level. Real rooms are colder near windows and floors, and CO can layer before it mixes.</li>
+    <li>Sun on the windows is ignored, so daytime warming is understated on clear days.</li>
+    <li>A generator's CO output does not rise as the garage's oxygen falls, which it does in reality. Real exposures can be higher.</li>
+    <li>The temperature thresholds are population guides. Babies, older people and anyone with heart or lung disease can be harmed at milder temperatures.</li>
+    <li>The live forecast covers about seven days and comes from Open-Meteo; built-in storms work offline.</li>
+  </ul>
+
+  <h2 id="refs">13. Sources</h2>
+  <ol class="refs">
+    <li>Rocky Mountain Institute and Redwood Energy, <a href="https://rmi.org/resources/hours-of-safety-in-cold-weather/">Hours of Safety in Cold Weather</a>, and <a href="https://rmi.org/resources/surviving-the-next-polar-vortex/">Surviving the Next Polar Vortex</a> (8, 23, 45, 61 and 152 hours to 40 °F for 1950s, 1980s, 2009, ZER and Passive homes).</li>
+    <li>S. Emmerich, A. Persily, L. Wang, <a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1781.pdf">NIST Technical Note 1781</a>: Modeling and Measuring the Effects of Portable Gasoline Powered Generator Exhaust on Indoor Carbon Monoxide Level (2013).</li>
+    <li>S. Emmerich, B. Polidoro, W. S. Dols, <a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1925.pdf">NIST Technical Note 1925</a>: Simulation of Residential Carbon Monoxide Exposure Due to Generator Operation in Enclosed Spaces (2016).</li>
+    <li>U.S. Consumer Product Safety Commission, <a href="https://www.govinfo.gov/content/pkg/FR-2016-11-21/html/2016-26962.htm">Safety Standard for Portable Generators, proposed rule</a>, 81 FR 83556 (2016).</li>
+    <li>German Federal Institute for Risk Assessment (BfR) and BAM, <a href="https://www.bfr.bund.de/en/press-release/grilling-with-charcoal-is-definitely-not-an-indoor-pursuit/">Grilling with charcoal is definitely not an indoor pursuit</a> (2013).</li>
+    <li>R. F. Coburn, R. E. Forster, P. B. Kane, Considerations of the physiological variables that determine the blood carboxyhemoglobin concentration in man, <i>Journal of Clinical Investigation</i> 44 (1965).</li>
+    <li>M. H. Sherman, D. T. Grimsrud, Infiltration-pressurization correlation: simplified physical modeling, ASHRAE Transactions 86 (1980), and the LBL infiltration model in the ASHRAE Handbook of Fundamentals.</li>
+    <li>World Health Organization, <a href="https://www.who.int/publications/i/item/9789241550376">WHO Housing and Health Guidelines</a> (2018): 18 °C as the minimum indoor temperature in cold seasons.</li>
+    <li>UL 2034, Standard for Single and Multiple Station Carbon Monoxide Alarms (alarm response times at 70, 150 and 400 ppm).</li>
+    <li>Texas Department of State Health Services, <a href="https://www.dshs.texas.gov/sites/default/files/news/updates/SMOC_FebWinterStorm_MortalitySurvReport_12-30-21.pdf">February 2021 Winter Storm-Related Deaths – Texas</a> (final report, December 2021): 246 deaths, 161 from hypothermia, 19 from carbon monoxide poisoning.</li>
+    <li>Texas Department of State Health Services data reported by ProPublica and the Texas Tribune: <a href="https://www.propublica.org/article/texas-carbon-monoxide-poisoning">more than 1,400 people sought emergency care for CO poisoning</a> from 13 to 20 February 2021.</li>
+    <li>Weather: <a href="https://open-meteo.com/">Open-Meteo</a> geocoding and forecast APIs (free, no key; data under CC BY 4.0). Texas 2021 temperatures from Austin's reported daily highs and lows.</li>
+    <li>Quebec 1998: Montréal daily highs and lows, 6 to 14 January 1998, from <a href="https://climate.weather.gc.ca/climate_data/daily_data_e.html?timeframe=2&amp;StationID=5415&amp;Year=1998&amp;Month=1&amp;Day=1">Environment and Climate Change Canada</a>; outage timeline from <a href="https://www.hydroquebec.com/ice-storm-1998/">Hydro-Québec</a>.</li>
+  </ol>
+</main>
+<footer class="foot"><div class="wrap"><p><b>Powerless is a teaching and planning tool, not an emergency service.</b> If you feel a headache, dizziness or nausea while a generator, grill or heater runs, get into fresh air at once and call your emergency number.</p><nav aria-label="More"><a href="index.html">Simulator</a><a href="https://github.com/Trig0-0nian/powerless">Source code (MIT)</a></nav></div></footer>
+<script src="js/homes.js"></script>
+<script src="js/model.js"></script>
+<script src="js/storms.js"></script>
+<script src="js/tests-results.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = PLHomes.TYPES, rows = '';
+  for (var k in T) {
+    var t = T[k];
+    rows += '<tr><td>' + t.name + '</td><td class="n">' + t.wallU + '</td><td class="n">' + t.winU + '</td><td class="n">' + (t.plan === 'apartment' ? 'neighbours' : t.roofU) + '</td><td class="n">' + (t.plan === 'apartment' ? 'neighbours' : t.floorU) + '</td><td class="n">' + t.ach50 + '</td><td class="n">×' + t.mass + '</td></tr>';
+  }
+  document.querySelector('#typesTbl tbody').innerHTML = rows;
+  if (window.PL_TESTS) document.getElementById('checks').innerHTML = PL_TESTS.map(function (c) {
+    return '<div class="ck"><span class="ok' + (c.ok ? '' : ' x') + '">' + (c.ok ? '✓' : '✗') + '</span><span><b>' + c.name + '</b>' + c.detail + '</span></div>';
+  }).join('');
+  // calibration, live
+  setTimeout(function () {
+    var storm = PLStorms.PRESETS.duluth.build(), target = { old: 8, mid: 23, code: 45, passive: 152 }, out = '';
+    for (var id in target) {
+      var o = PLModel.simulate(PLHomes.buildHome(id), storm, { startC: 21.1, people: {}, occupied: 'living', hours: 168 }), h = null;
+      for (var i = 0; i < o.n; i++) if (o.avg[i] < 4.4) { h = i * o.dt; break; }
+      var d = h == null ? null : h / target[id] - 1, cls = d == null ? 'meh' : Math.abs(d) < 0.1 ? 'good' : Math.abs(d) < 0.25 ? 'meh' : 'bad2';
+      out += '<tr><td>' + T[id].name + '</td><td class="n">' + (h == null ? 'over 168 h' : h.toFixed(1) + ' h') + '</td><td class="n">' + target[id] + ' h</td><td class="n ' + cls + '">' + (d == null ? '–' : (d > 0 ? '+' : '') + Math.round(d * 100) + '%') + '</td></tr>';
+    }
+    document.querySelector('#calTbl tbody').innerHTML = out;
+  }, 50);
+})();
+</script>
+<script src="js/offline.js"></script>
+</body>
+</html>

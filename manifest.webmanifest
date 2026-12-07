@@ -1,0 +1,14 @@
+{
+  "name": "Powerless: winter outage simulator",
+  "short_name": "Powerless",
+  "description": "How long your home stays safe when the power dies in a winter storm.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b111d",
+  "theme_color": "#0b111d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
